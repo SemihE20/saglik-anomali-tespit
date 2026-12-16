@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% from '_makro.html' import uyari_tablo with context %}
+{% block h1 %}Acil uyarılar{% endblock %}
+{% block icerik %}
+<div class="kart">
+  <div class="sekme">
+    {% for durum in ['Açık','İncelendi','Kapandı'] %}<a href="{{ url_for('uyarilar', durum=durum, kaynak=k, benim=benim) }}" class="{{ 'aktif' if d==durum }}">{{ durum }} · {{ sayac.get(durum,0) }}</a>{% endfor %}
+    <a href="{{ url_for('uyarilar', durum='', kaynak=k, benim=benim) }}" class="{{ 'aktif' if not d }}">Tümü</a>
+    <span style="width:18px"></span>
+    <a href="{{ url_for('uyarilar', durum=d, kaynak='', benim=benim) }}" class="{{ 'aktif' if not k }}">Her kaynak</a>
+    <a href="{{ url_for('uyarilar', durum=d, kaynak='esik', benim=benim) }}" class="{{ 'aktif' if k=='esik' }}">Eşik aşımı</a>
+    <a href="{{ url_for('uyarilar', durum=d, kaynak='model', benim=benim) }}" class="{{ 'aktif' if k=='model' }}">Model bulgusu</a>
+    <span style="width:18px"></span>
+    <a href="{{ url_for('uyarilar', durum=d, kaynak=k, benim='' if benim else '1') }}" class="{{ 'aktif' if benim }}">{{ '✓ ' if benim }}Yalnızca takip ettiğim hastalar</a>
+  </div>
+  <p class="kucuk-yazi">Her uyarı ya doğrudan bir ölçüme (eşik aşımı) ya da bir anomali kaydına (model bulgusu) bağlıdır. İki yol da aynı tabloda toplandığı için doktor uyarının kaynağına, ölçüme ve hastaya buradan ulaşır. Durum değiştirildiğinde işlem, seçili doktor adına denetim kaydına yazılır.</p>
+  {{ uyari_tablo(rows, request.full_path, True, True) }}
+</div>
+{% endblock %}

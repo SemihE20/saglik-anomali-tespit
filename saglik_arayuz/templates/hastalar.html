@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block h1 %}Hastalar{% endblock %}
+{% block icerik %}
+<div class="izgara g21">
+<div class="kart">
+  <div class="satir-flex" style="margin-bottom:12px">
+    <form class="satir-flex"><input name="q" value="{{ q }}" placeholder="Ad veya soyad ara" style="width:240px"><button class="ikincil">Ara</button></form>
+    <span class="kucuk-yazi">{{ rows|length }} hasta</span>
+  </div>
+  <table>
+  <tr><th>No</th><th>Ad Soyad</th><th class="sag">Yaş</th><th>Telefon</th><th class="sag">Doktor</th><th class="sag">Ölçüm</th><th class="sag">Açık uyarı</th></tr>
+  {% for h in rows %}
+  <tr>
+    <td class="mono">{{ h.HastaID }}</td>
+    <td><a href="{{ url_for('hasta', hid=h.HastaID) }}">{{ h.Ad }} {{ h.Soyad }}</a></td>
+    <td class="sag">{{ yas(h.DogumTarihi) }}</td>
+    <td class="mono">{{ h.Telefon or '—' }}</td>
+    <td class="sag">{{ h.DoktorSayisi }}</td>
+    <td class="sag">{{ h.OlcumSayisi }}</td>
+    <td class="sag">{% if h.AcikUyari %}<span class="etiket e-acik">{{ h.AcikUyari }}</span>{% else %}<span class="kucuk-yazi">0</span>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="bos">Eşleşen hasta yok.</td></tr>{% endfor %}
+  </table>
+</div>
+<div class="kart">
+  <h2>Yeni hasta</h2>
+  <form method="post" action="{{ url_for('hasta_ekle') }}" class="form" style="flex-direction:column;align-items:stretch">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Ad<input name="ad" required></label>
+    <label>Soyad<input name="soyad" required></label>
+    <label>Doğum tarihi<input type="date" name="dogum" required></label>
+    <label>Telefon (boş bırakılabilir)<input name="telefon" placeholder="05xx xxx xx xx"></label>
+    <button>Hastayı ekle</button>
+  </form>
+  <p class="kucuk-yazi">Bugünden sonraki bir doğum tarihi girilirse CK_Hasta_DogumTarihi kısıtı kaydı reddeder.</p>
+</div>
+</div>
+{% endblock %}

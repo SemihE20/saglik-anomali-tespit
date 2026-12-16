@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% from '_makro.html' import uyari_tablo with context %}
+{% block h1 %}Dr. {{ d.Ad }} {{ d.Soyad }} <span class="kucuk-yazi">· {{ d.UzmanlikAdi }}</span>{% endblock %}
+{% block icerik %}
+<div class="izgara g12">
+<div class="kart"><h2>Hastaları <small>{{ hs|length }}</small></h2><table>
+{% for h in hs %}<tr><td><a href="{{ url_for('hasta', hid=h.HastaID) }}">{{ h.Ad }} {{ h.Soyad }}</a></td><td class="kucuk-yazi">{{ yas(h.DogumTarihi) }} yaş</td><td class="kucuk-yazi">{{ h.AtamaTarihi|tarih(False) }}</td></tr>{% endfor %}
+</table></div>
+<div class="kart"><h2>Hastalarının açık uyarıları <small>{{ uy|length }}</small></h2>{{ uyari_tablo(uy, request.full_path, True, True) }}</div>
+</div>
+{% endblock %}

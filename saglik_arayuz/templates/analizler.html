@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block h1 %}Analiz raporları{% endblock %}
+{% block icerik %}
+<div class="kart">
+  <p style="margin:0">Aşağıdaki altı analiz, yalnızca giriş yapan doktorun atanmış hastalarına ait sonuçları gösterir.</p>
+</div>
+{% for a in sonuc %}
+<div class="kart analiz" id="{{ a.no }}">
+  <div class="ust-satir">
+    <span class="no">{{ a.no }}</span><h2 style="margin:0">{{ a.baslik }}</h2>
+    <span class="rozetler kucuk-yazi">{{ a.sat|length }} satır</span>
+  </div>
+  <p class="kucuk-yazi" style="margin:8px 0">{{ a.amac }}</p>
+  {% if a.hata %}<div class="sonuc hata" style="margin-top:10px">{{ a.hata }}</div>{% else %}
+  <div class="tablo-kutu"><table>
+    <tr>{% for k in a.kol %}<th>{{ k }}</th>{% endfor %}</tr>
+    {% for r in a.sat %}<tr>{% for k in a.kol %}{% set v = r[k] %}<td class="{{ 'sag' if v is number }}">{% if k == 'HastaID' %}<a href="{{ url_for('hasta', hid=v) }}">{{ v }}</a>{% elif k == 'DoktorID' %}<a href="{{ url_for('doktor', did=v) }}">{{ v }}</a>{% elif v is number %}{{ v|hucre }}{% else %}{{ v if v is not none else 'NULL' }}{% endif %}</td>{% endfor %}</tr>
+    {% else %}<tr><td class="bos" colspan="{{ a.kol|length }}">Koşulu sağlayan kayıt yok.</td></tr>{% endfor %}
+  </table></div>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

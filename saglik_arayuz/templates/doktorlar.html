@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block h1 %}Doktorlar{% endblock %}
+{% block icerik %}
+<div class="izgara g21">
+<div class="kart"><table>
+<tr><th>No</th><th>Doktor</th><th>Uzmanlık</th><th class="sag">Hasta</th><th class="sag">İşlem</th></tr>
+{% for d in rows %}<tr><td class="mono">{{ d.DoktorID }}</td><td>{% if d.DoktorID==AKTIF_DOKTOR %}<a href="{{ url_for('doktor', did=d.DoktorID) }}">Dr. {{ d.Ad }} {{ d.Soyad }}</a>{% else %}Dr. {{ d.Ad }} {{ d.Soyad }}{% endif %}</td><td>{{ d.UzmanlikAdi }}</td><td class="sag">{{ d.HastaSayisi }}</td><td class="sag">{{ d.IslemSayisi }}</td></tr>{% endfor %}
+</table></div>
+<div class="kart"><h2>Uzmanlık alanları</h2>
+{% set m = (uz|map(attribute='n')|max) or 1 %}
+{% for u in uz %}<div class="cubuk"><span class="ad">{{ u.UzmanlikAdi }}</span><span class="iz"><i style="width:{{ 100*u.n/m }}%;background:#b59ae0"></i></span><span class="n">{{ u.n }}</span></div>{% endfor %}
+<p class="kucuk-yazi">Her doktor tek bir uzmanlığa bağlıdır (FK_Doktor_Uzmanlik). Uzmanlık adı yalnızca Uzmanlik tablosunda tutulur.</p></div>
+</div>
+{% endblock %}

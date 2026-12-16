@@ -1,0 +1,30 @@
+{% macro durum(d) -%}
+<span class="etiket {{ 'e-acik' if d=='Açık' else ('e-inc' if d=='İncelendi' else 'e-kap') }}">{{ d }}</span>
+{%- endmacro %}
+{% macro kaynak(u) -%}
+{% if u.UyariOlcumID %}<span class="etiket e-esik">Eşik aşımı</span>{% else %}<span class="etiket e-model">Model · {{ u.GuvenSkoru|sayi(2) }}</span>{% endif %}
+{%- endmacro %}
+{% macro uyari_tablo(rows, geri, hasta=True, islem=True) -%}
+<table>
+<tr><th>Uyarı</th><th>Zaman</th><th>Kaynak</th>{% if hasta %}<th>Hasta</th>{% endif %}<th>Ölçüm</th><th>Değer</th><th>Durum</th>{% if islem %}<th></th>{% endif %}</tr>
+{% for u in rows %}
+<tr>
+  <td class="mono">{{ u.UyariID }}</td>
+  <td style="white-space:nowrap">{{ u.OlusturmaZamani|tarih }}</td>
+  <td>{{ kaynak(u) }}{% if u.AnomaliID %} <span class="kucuk-yazi mono">#{{ u.AnomaliID }}</span>{% endif %}</td>
+  {% if hasta %}<td><a href="{{ url_for('hasta', hid=u.HastaID) }}">{{ u.Ad }} {{ u.Soyad }}</a></td>{% endif %}
+  <td><span class="mono">#{{ u.OlcumID }}</span> {{ u.TurAdi }}</td>
+  <td class="kirmizi" style="white-space:nowrap">{{ u.Deger|sayi }} {{ u.Birim }}</td>
+  <td>{{ durum(u.Durum) }}</td>
+  {% if islem %}<td class="sag">
+    <form method="post" action="{{ url_for('uyari_durum', uid=u.UyariID) }}" class="satir-flex" style="justify-content:flex-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="geri" value="{{ geri }}">
+      {% if u.Durum=='Açık' %}<button class="kucuk ikincil" name="durum" value="İncelendi">İncelendi</button>{% endif %}
+      {% if u.Durum!='Kapandı' %}<button class="kucuk ikincil" name="durum" value="Kapandı">Kapat</button>{% endif %}
+      {% if u.Durum=='Kapandı' %}<button class="kucuk ikincil" name="durum" value="Açık">Yeniden aç</button>{% endif %}
+    </form></td>{% endif %}
+</tr>
+{% else %}<tr><td colspan="8" class="bos">Kayıt yok.</td></tr>{% endfor %}
+</table>
+{%- endmacro %}

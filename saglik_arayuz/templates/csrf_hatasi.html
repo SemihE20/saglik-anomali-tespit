@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formun süresi doldu · Sağlık Platformu</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body class="giris-sayfa">
+  <main class="giris-kart">
+    <h1>Formun süresi doldu</h1>
+    <div class="sonuc hata"><b>İşlem gerçekleştirilmedi</b>Güvenlik anahtarı geçersiz veya eski. Sayfaya dönüp yenileyin ve işlemi tekrar gönderin.</div>
+    <a href="{{ url_for('panel') }}">Genel bakışa dön</a>
+  </main>
+</body>
+</html>

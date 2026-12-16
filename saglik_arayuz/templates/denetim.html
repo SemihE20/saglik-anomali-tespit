@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block h1 %}Denetim kaydı{% endblock %}
+{% block icerik %}
+<div class="kart">
+<p class="kucuk-yazi">Doktorun hasta kaydı üzerinde yaptığı işlemler DenetimLogu tablosunda saklanır. Uyarı durumunu değiştirdiğinizde yeni kayıt en üstte görünür. Son 150 kayıt:</p>
+<table><tr><th>No</th><th>Zaman</th><th>Doktor</th><th>Hasta</th><th>İşlem</th></tr>
+{% for l in rows %}<tr><td class="mono">{{ l.LogID }}</td><td>{{ l.IslemZamani|tarih }}</td><td>Dr. {{ l.DAd }} {{ l.DSoyad }}</td><td><a href="{{ url_for('hasta', hid=l.HastaID) }}">{{ l.HAd }} {{ l.HSoyad }}</a></td><td>{{ l.Islem }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

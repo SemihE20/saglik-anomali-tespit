@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block h1 %}Kısıt denemeleri{% endblock %}
+{% block icerik %}
+<div class="kart">
+<p style="margin:0">Her denemede veri tabanı kurallarının davranışı kontrol edilir. Deneme bittikten sonra işlem geri alınır; örnek veriler değişmez.</p>
+</div>
+{% for grup, liste in gruplar %}
+<h2 style="font-size:15px;margin:22px 0 10px;color:var(--soluk);text-transform:uppercase;letter-spacing:.05em">{{ grup }}</h2>
+{% for s in liste %}{% set r = sonuc if sonuc.kod==s.kod else None %}
+<div class="lab {{ 'secili' if r }}" id="{{ s.kod }}">
+  <h3>{{ s.baslik }}</h3>
+  <p>{{ s.soru }}</p>
+  <div class="alt">
+    <form method="post" action="{{ url_for('kisitlar') }}#{{ s.kod }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kod" value="{{ s.kod }}"><button>Dene</button></form>
+    <span class="kucuk-yazi">Beklenen: {% if s.beklenen=='kabul' %}kayıt kabul edilir{% else %}reddedilir ({{ s.kisit }}){% endif %}</span>
+  </div>
+  {% if r %}
+    <div class="sonuc {{ 'ok' if r.ok else 'hata' }}" style="margin:10px 0 0">
+      <b>{{ '✓ Veri tabanı kabul etti' if r.ok else '✕ Veri tabanı reddetti' }}{% if r.kisit %} · {{ r.kisit }}{% endif %}</b>
+      {% if not r.ok %}<span class="kucuk-yazi">İşlem, ilgili veri tabanı kuralı nedeniyle reddedildi.</span>{% endif %}
+      {% if r.kol %}<table style="margin-top:8px;background:#fff"><tr>{% for c in r.kol %}<th>{{ c }}</th>{% endfor %}</tr>{% for row in r.sat %}<tr>{% for c in r.kol %}<td>{{ row[c] if row[c] is not none else 'NULL' }}</td>{% endfor %}</tr>{% endfor %}</table>{% endif %}
+      <div class="acik">İşlem geri alındı; tablolarda kalıcı bir değişiklik olmadı.</div>
+    </div>
+    <div class="neden"><b>Neden?</b> {{ s.neden }}</div>
+  {% endif %}
+</div>
+{% endfor %}{% endfor %}
+{% endblock %}

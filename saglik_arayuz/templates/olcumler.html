@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block h1 %}Sağlık ölçümleri{% endblock %}
+{% block icerik %}
+<div class="kart">
+  <form class="form">
+    <label>Hasta<select name="hasta"><option value="">Tümü</option>{% for h in hastalar %}<option value="{{ h.HastaID }}" {{ 'selected' if a.get('hasta')==h.HastaID|string }}>{{ h.Ad }} {{ h.Soyad }}</option>{% endfor %}</select></label>
+    <label>Tür<select name="tur"><option value="">Tümü</option>{% for t in turler %}<option value="{{ t.OlcumTuruID }}" {{ 'selected' if a.get('tur')==t.OlcumTuruID|string }}>{{ t.TurAdi }}</option>{% endfor %}</select></label>
+    <label>Başlangıç<input type="date" name="bas" value="{{ a.get('bas','') }}"></label>
+    <label>Bitiş<input type="date" name="bit" value="{{ a.get('bit','') }}"></label>
+    <button>Filtrele</button> <a class="buton ikincil" href="{{ url_for('olcumler') }}">Temizle</a>
+    <span class="kucuk-yazi" style="margin-left:auto">{{ toplam|sayi }} ölçüm</span>
+  </form>
+</div>
+<div class="izgara g21">
+<div class="kart">
+  <table>
+  <tr><th>No</th><th>Zaman</th><th>Hasta</th><th>Tür</th><th class="sag">Değer</th><th>Not</th></tr>
+  {% for o in rows %}
+  {% set e = ESIK_FN(o.OlcumTuruID, o.Deger, o.HastaID) %}
+  <tr><td class="mono">{{ o.OlcumID }}</td><td>{{ o.OlcumZamani|tarih }}</td>
+    <td><a href="{{ url_for('hasta', hid=o.HastaID, tur=o.OlcumTuruID) }}">{{ o.Ad }} {{ o.Soyad }}</a></td>
+    <td><span style="color:{{ TUR_RENK.get(o.OlcumTuruID) }}">●</span> {{ o.TurAdi }}</td>
+    <td class="sag {{ 'kirmizi' if e }}">{{ o.Deger|sayi }} {{ o.Birim }}</td>
+    <td>{% if e %}<span class="etiket e-acik">eşik dışı</span>{% endif %} {% if o.AnomaliSayisi %}<span class="etiket e-model">anomali{{ ' ×%d'|format(o.AnomaliSayisi) if o.AnomaliSayisi>1 }}</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="bos">Ölçüm yok.</td></tr>{% endfor %}
+  </table>
+  <div class="sayfalama">
+    {% set args = a.to_dict() %}
+    {% if s>1 %}{% set _ = args.update({'s': s-1}) %}<a href="{{ url_for('olcumler', **args) }}">‹ Önceki</a>{% endif %}
+    <span class="aktif">{{ s }} / {{ sayfa_sayisi }}</span>
+    {% if s<sayfa_sayisi %}{% set _ = args.update({'s': s+1}) %}<a href="{{ url_for('olcumler', **args) }}">Sonraki ›</a>{% endif %}
+  </div>
+</div>
+<div class="kart">
+  <h2>Ölçüm ekle</h2>
+  <form method="post" action="{{ url_for('olcum_ekle') }}" class="form" style="flex-direction:column;align-items:stretch">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="geri" value="{{ request.full_path }}">
+    <label>Hasta<select name="hasta">{% for h in hastalar %}<option value="{{ h.HastaID }}">{{ h.Ad }} {{ h.Soyad }}</option>{% endfor %}</select></label>
+    <label>Tür<select name="tur">{% for t in turler %}<option value="{{ t.OlcumTuruID }}">{{ t.TurAdi }} ({{ t.Birim }})</option>{% endfor %}</select></label>
+    <label>Zaman<input type="datetime-local" name="zaman" value="{{ simdi }}"></label>
+    <label>Değer<input name="deger" required></label>
+    <button>Ölçümü kaydet</button>
+  </form>
+  <p class="kucuk-yazi">Değer eşiğin dışındaysa ölçümle aynı işlemde bir uyarı da oluşturulur. Hastanın kişisel eşiği varsa o, yoksa aşağıdaki genel eşik kullanılır. Değer 0 veya negatifse CK_SaglikOlcumu_Deger kaydı reddeder.</p>
+  <h2 style="margin-top:16px">Genel eşikler <small>OlcumTuru</small></h2>
+  <table>{% for t in turler %}{% set e = ESIKLER.get(t.OlcumTuruID) %}<tr><td>{{ t.TurAdi }}</td><td class="sag">{% if e[0] is not none %}&lt; {{ e[0]|sayi }}{% endif %}{% if e[0] is not none and e[1] is not none %} veya {% endif %}{% if e[1] is not none %}&gt; {{ e[1]|sayi }}{% endif %} {{ t.Birim }}</td></tr>{% endfor %}</table>
+</div>
+</div>
+{% endblock %}

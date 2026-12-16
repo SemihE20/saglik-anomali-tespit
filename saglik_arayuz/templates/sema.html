@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block h1 %}Şema{% endblock %}
+{% block icerik %}
+<div class="izgara g3">
+{% for t, aciklama, kisitlar in sema %}
+<div class="kart" style="margin:0">
+  <h2>{{ t }} <small>{{ sayilar[t]|sayi }} satır</small></h2>
+  <p class="kucuk-yazi" style="margin-top:-6px">{{ aciklama }}</p>
+  {% for k in kisitlar %}{% set tur = k[:2] %}<div style="margin:4px 0"><span class="etiket {{ 'e-esik' if tur in ('PK','UQ') else ('e-model' if tur=='FK' else ('e-inc' if tur=='CK' else 'e-gri')) }}">{{ tur if tur in ('PK','FK','UQ','CK','DF') else '·' }}</span> <span class="mono">{{ k }}</span></div>{% endfor %}
+</div>
+{% endfor %}
+</div>
+<div class="kart" style="margin-top:18px">
+  <h2>İlişkiler</h2>
+  <p class="kucuk-yazi">Uzmanlik 1–N Doktor · Hasta N–N Doktor (HastaDoktor üzerinden) · Hasta 1–N SaglikOlcumu · OlcumTuru 1–N SaglikOlcumu · SaglikOlcumu 1–N Anomali · SaglikOlcumu 1–N AcilUyari · Anomali 1–N AcilUyari · Hasta ve Doktor 1–N DenetimLogu · Hasta 1–N HastaEsik, OlcumTuru 1–N HastaEsik · HastaDoktor 1–N HastaEsik (eşiği belirleyen, hastayı takip eden doktor)</p>
+  <h2 style="margin-top:16px">Görünüm ve indeks</h2>
+  <p class="kucuk-yazi"><span class="mono">vw_UyariDetay</span>: her uyarıyı kaynağıyla (eşik aşımı ya da model bulgusu), ölçümüyle ve hastasıyla tek satırda verir; genel bakıştaki hasta kartları bu görünümü kullanır.<br>
+  <span class="mono">IX_SaglikOlcumu_Hasta_Tur_Zaman</span>: hasta sayfasındaki grafik, bir hastanın bir türdeki ölçümlerini zamana göre sıralı okur; indeks bu sorguyu hızlandırır.</p>
+  <h2 style="margin-top:16px">Örnek veriler</h2>
+  <p class="kucuk-yazi">Bütün tablolardaki kayıtları silip sunum için hazırlanan örnek verileri (60 hasta, 14 doktor, 5.000’den fazla ölçüm) yeniden yükler. Arayüzde yapılan ekleme ve değişiklikler silinir.</p>
+  <p class="kucuk-yazi">Örnek verileri baştan yüklemek tüm doktor hesaplarını ve kayıtlarını siler; bu işlem yalnızca yönetici tarafından komut satırından yapılmalıdır.</p>
+</div>
+{% endblock %}

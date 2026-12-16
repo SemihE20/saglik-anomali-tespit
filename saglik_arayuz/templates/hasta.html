@@ -1,0 +1,98 @@
+{% extends 'base.html' %}{% from '_makro.html' import uyari_tablo with context %}
+{% block h1 %}{{ h.Ad }} {{ h.Soyad }} <span class="kucuk-yazi">· Hasta {{ h.HastaID }}</span>
+{% if takipte %}<span class="etiket e-kap" style="vertical-align:middle">takip ediyorsunuz</span>{% else %}<span class="etiket e-gri" style="vertical-align:middle">bu hastayı takip etmiyorsunuz</span>{% endif %}{% endblock %}
+{% block icerik %}
+<div class="izgara g12">
+  <div class="kart">
+    <h2>Hasta bilgileri</h2>
+    <div class="bilgi">
+      <span>Doğum tarihi</span><b>{{ h.DogumTarihi|tarih(False) }} ({{ yas(h.DogumTarihi) }} yaş)</b>
+      <span>Telefon</span><b class="mono">{{ h.Telefon or 'NULL' }}</b>
+      <span>Ölçüm sayısı</span><b>{{ olcum_sayisi }}</b>
+    </div>
+    <table style="margin-top:10px" class="sik">
+      <tr><th>Tür</th><th class="sag">Ort.</th><th class="sag">En düşük</th><th class="sag">En yüksek</th></tr>
+      {% for o in ozet %}<tr><td>{{ o.TurAdi }}</td><td class="sag">{{ o.ort|sayi(1) }}</td><td class="sag">{{ o.enk|sayi }}</td><td class="sag">{{ o.enb|sayi }} <span class="kucuk-yazi">{{ o.Birim }}</span></td></tr>{% endfor %}
+    </table>
+    <form method="post" action="{{ url_for('telefon', hid=h.HastaID) }}" class="form" style="margin-top:12px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Telefonu güncelle<input name="telefon" value="{{ h.Telefon or '' }}" placeholder="boş = NULL"></label><button class="ikincil">Kaydet</button>
+    </form>
+    <h2 style="margin-top:18px">Doktorları <small>HastaDoktor</small></h2>
+    <table>
+      {% for d in doks %}<tr><td>Dr. {{ d.Ad }} {{ d.Soyad }}<div class="kucuk-yazi">{{ d.UzmanlikAdi }} · {{ d.AtamaTarihi|tarih(False) }}</div></td>
+      <td class="sag">{% if d.DoktorID != AKTIF_DOKTOR %}<form method="post" action="{{ url_for('atama_sil', hid=h.HastaID, did=d.DoktorID) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="kucuk tehlike">Kaldır</button></form>{% endif %}</td></tr>
+      {% else %}<tr><td class="bos">Atanmış doktor yok.</td></tr>{% endfor %}
+    </table>
+    <form method="post" action="{{ url_for('ata', hid=h.HastaID) }}" class="form" style="margin-top:10px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Doktor ata<select name="doktor">{% for d in tum_doktorlar %}<option value="{{ d.DoktorID }}">Dr. {{ d.Ad }} {{ d.Soyad }} · {{ d.UzmanlikAdi }}</option>{% endfor %}</select></label>
+      <button class="ikincil">Ata</button>
+    </form>
+    <p class="kucuk-yazi">Zaten atanmış bir doktoru seçerseniz PK_HastaDoktor kısıtı ikinci atamayı reddeder.</p>
+    <form method="post" action="{{ url_for('hasta_sil', hid=h.HastaID) }}" style="margin-top:14px" onsubmit="return confirm('Hasta silinmeye çalışılacak. Devam edilsin mi?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="kucuk tehlike">Hastayı silmeyi dene</button>
+    </form>
+  </div>
+  <div class="kart">
+    <h2>Ölçüm geçmişi</h2>
+    <div class="sekme">{% for t in turler %}<a href="{{ url_for('hasta', hid=h.HastaID, tur=t.OlcumTuruID) }}" class="{{ 'aktif' if t.OlcumTuruID==tur }}">{{ t.TurAdi }}</a>{% endfor %}</div>
+    {% if grafik %}{% set g = grafik %}
+    <svg viewBox="0 0 {{g.W}} {{g.H}}" width="100%">
+      {% for y, et in g.eksen %}<line x1="{{g.pl}}" x2="{{g.W-g.pr}}" y1="{{y}}" y2="{{y}}" stroke="#eee6f7"/><text x="{{g.pl-6}}" y="{{y+4}}" font-size="11" fill="#8a7ca3" text-anchor="end">{{ et }}</text>{% endfor %}
+      {% for x, et in g.gunler %}<text x="{{x}}" y="{{g.H-10}}" font-size="11" fill="#8a7ca3" text-anchor="middle">{{ et }}</text>{% endfor %}
+      {% for y, v, ks in g.esikler %}<line x1="{{g.pl}}" x2="{{g.W-g.pr}}" y1="{{y}}" y2="{{y}}" stroke="{{ '#7d5fb6' if ks else '#c8456c' }}" stroke-dasharray="5 4" stroke-width="1.3"/><text x="{{g.W-g.pr}}" y="{{y-4}}" font-size="11" fill="{{ '#7d5fb6' if ks else '#c8456c' }}" text-anchor="end">{{ 'kişisel eşik' if ks else 'genel eşik' }} {{ v|sayi }}</text>{% endfor %}
+      <path d="{{g.yol}}" fill="none" stroke="{{g.renk}}" stroke-width="1.8" stroke-linejoin="round"/>
+      {% for x, y, v, oid, z, disi, an in g.noktalar %}
+        {% if disi or an %}<circle cx="{{x}}" cy="{{y}}" r="{{ 5 if disi else 4 }}" fill="{{ '#c8456c' if disi else '#fff' }}" stroke="{{ '#c8456c' if disi else '#d07bb2' }}" stroke-width="2"><title>#{{oid}} · {{ z.strftime('%d.%m %H:%M') }} · {{ v|sayi }}{{ ' · eşik dışı' if disi }}{{ ' · anomali' if an }}</title></circle>
+        {% else %}<circle cx="{{x}}" cy="{{y}}" r="2.2" fill="{{g.renk}}"><title>#{{oid}} · {{ z.strftime('%d.%m %H:%M') }} · {{ v|sayi }}</title></circle>{% endif %}
+      {% endfor %}
+    </svg>
+    <div class="satir-flex kucuk-yazi"><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#c8456c"/></svg> eşik dışı değer</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="4" fill="#fff" stroke="#d07bb2" stroke-width="2"/></svg> model anomali buldu</span></div>
+    {% else %}<p class="bos">Bu türde ölçüm yok.</p>{% endif %}
+    <form method="post" action="{{ url_for('olcum_ekle') }}" class="form" style="margin-top:14px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="hasta" value="{{ h.HastaID }}"><input type="hidden" name="geri" value="{{ request.full_path }}">
+      <label>Tür<select name="tur">{% for t in turler %}<option value="{{ t.OlcumTuruID }}" {{ 'selected' if t.OlcumTuruID==tur }}>{{ t.TurAdi }} ({{ t.Birim }})</option>{% endfor %}</select></label>
+      <label>Zaman<input type="datetime-local" name="zaman"></label>
+      <label>Değer<input name="deger" required style="width:100px"></label>
+      <button>Ölçüm ekle</button>
+    </form>
+<div id="esik" style="margin-top:20px;border-top:1px solid var(--cizgi);padding-top:14px">
+  <h2>Kişisel eşikler <small>HastaEsik · boş sınır için genel eşik geçerli</small></h2>
+  <table>
+    <tr><th>Tür</th><th>Genel</th><th colspan="2">Kişisel alt / üst · açıklama</th><th>Belirleyen</th><th></th></tr>
+    {% for t in turler %}{% set ge = genel.get(t.OlcumTuruID) %}{% set k = kisisel.get(t.OlcumTuruID) %}
+    <tr>
+      <td><span style="color:{{ TUR_RENK.get(t.OlcumTuruID) }}">●</span> {{ t.TurAdi }}</td>
+      <td class="kucuk-yazi" style="white-space:nowrap">{{ ge[0]|sayi if ge[0] is not none else '—' }} – {{ ge[1]|sayi if ge[1] is not none else '—' }}</td>
+      <td colspan="2">
+        <form method="post" action="{{ url_for('esik_kaydet', hid=h.HastaID) }}" class="satir-flex">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="tur" value="{{ t.OlcumTuruID }}">
+          <input name="alt" title="alt sınır" value="{{ k.AltEsik|sayi if k and k.AltEsik is not none else '' }}" placeholder="alt" style="width:58px">
+          <input name="ust" value="{{ k.UstEsik|sayi if k and k.UstEsik is not none else '' }}" placeholder="üst" style="width:58px">
+          <input name="aciklama" value="{{ k.Aciklama if k and k.Aciklama else '' }}" placeholder="neden?" style="flex:1;min-width:90px;width:100px">
+          <button class="kucuk {{ '' if k else 'ikincil' }}">{{ 'Güncelle' if k else 'Ekle' }}</button>
+        </form>
+      </td>
+      <td class="kucuk-yazi">{% if k %}Dr. {{ k.Ad }} {{ k.Soyad }}<br>{{ k.GuncellemeZamani|tarih }}{% else %}—{% endif %}</td>
+      <td>{% if k %}<form method="post" action="{{ url_for('esik_kaydet', hid=h.HastaID) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tur" value="{{ t.OlcumTuruID }}"><input type="hidden" name="islem" value="sil"><button class="kucuk tehlike">Kaldır</button></form>{% endif %}</td>
+    </tr>{% endfor %}
+  </table>
+  <p class="kucuk-yazi">Kişisel eşiği yalnızca bu hastayı takip eden, giriş yapmış doktor kaydedebilir. Uygulama erişimi ve FK_HastaEsik_HastaDoktor kısıtı bunu birlikte doğrular.</p>
+</div>
+  </div>
+</div>
+<div class="kart"><h2>Uyarılar <small>{{ uyarilar|length }} kayıt</small></h2>{{ uyari_tablo(uyarilar, request.full_path, False, True) }}</div>
+<div class="izgara g2">
+  <div class="kart"><h2>Son ölçümler</h2>
+    <table><tr><th>No</th><th>Zaman</th><th>Tür</th><th class="sag">Değer</th></tr>
+    {% for o in olcumler %}<tr><td class="mono">{{ o.OlcumID }}</td><td>{{ o.OlcumZamani|tarih }}</td><td>{{ o.TurAdi }}</td><td class="sag">{{ o.Deger|sayi }} {{ o.Birim }}</td></tr>{% endfor %}</table>
+  </div>
+  <div class="kart"><h2>Denetim kaydı</h2>
+    <table>{% for l in loglar %}<tr><td>{{ l.IslemZamani|tarih }}</td><td>{{ l.Islem }}</td><td class="kucuk-yazi">Dr. {{ l.Ad }} {{ l.Soyad }}</td></tr>{% else %}<tr><td class="bos">Kayıt yok.</td></tr>{% endfor %}</table>
+  </div>
+</div>
+{% endblock %}

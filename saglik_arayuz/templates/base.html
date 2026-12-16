@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block baslik %}Sağlık ve Anomali Tespit Platformu{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%238b6cc1'/%3E%3Ctext x='8' y='12' font-size='10' text-anchor='middle' fill='white'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+<div class="kabuk">
+  <aside class="yan">
+    <div class="logo"><div class="kare">♥</div><div><b>Sağlık ve Anomali<br>Tespit Platformu</b><small>BLM3001 proje arayüzü</small></div></div>
+    {% set sayfa = request.endpoint %}
+    <nav>
+      <a href="{{ url_for('panel') }}" class="{{ 'aktif' if sayfa=='panel' }}">◫ Genel bakış</a>
+      <div class="baslik">Kayıtlar</div>
+      <a href="{{ url_for('hastalar') }}" class="{{ 'aktif' if sayfa in ('hastalar','hasta') }}">☺ Hastalar</a>
+      <a href="{{ url_for('olcumler') }}" class="{{ 'aktif' if sayfa=='olcumler' }}">∿ Ölçümler</a>
+      <a href="{{ url_for('uyarilar') }}" class="{{ 'aktif' if sayfa=='uyarilar' }}">⚑ Uyarılar <span class="rozet">{{ ACIK_UYARI }}</span></a>
+      <a href="{{ url_for('doktorlar') }}" class="{{ 'aktif' if sayfa in ('doktorlar','doktor') }}">✚ Doktorlar</a>
+      <a href="{{ url_for('denetim') }}" class="{{ 'aktif' if sayfa=='denetim' }}">☰ Denetim kaydı</a>
+      <div class="baslik">Analiz</div>
+      <a href="{{ url_for('anomali_tarama') }}" class="{{ 'aktif' if sayfa=='anomali_tarama' }}">◎ Anomali taraması</a>
+      <a href="{{ url_for('analizler') }}" class="{{ 'aktif' if sayfa=='analizler' }}">▤ Analiz raporları</a>
+      <div class="baslik">Veri tabanı</div>
+      <a href="{{ url_for('kisitlar') }}" class="{{ 'aktif' if sayfa=='kisitlar' }}">⚿ Kısıt denemeleri</a>
+      <a href="{{ url_for('sema') }}" class="{{ 'aktif' if sayfa=='sema' }}">⊞ Şema</a>
+    </nav>
+  </aside>
+  <main class="ic">
+    <div class="uyari-bant">Eğitim amaçlı prototip. Eşikler ve anomali uyarıları klinik kullanım için doğrulanmamıştır.</div>
+    <div class="ust">
+      <h1>{% block h1 %}{% endblock %}</h1>
+      <div class="sag">
+        <span class="mod">Veri tabanı: <b>SQL Server</b> · {{ DBAD }}</span>
+        <a class="ikincil" href="{{ url_for('parola_degistir') }}">Parolayı değiştir</a>
+        <form method="post" action="{{ url_for('cikis') }}" class="satir-flex">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <span class="kucuk-yazi">Dr. {{ AKTIF_DOKTOR_ADI.Ad }} {{ AKTIF_DOKTOR_ADI.Soyad }}</span>
+          <button class="ikincil">Çıkış</button>
+        </form>
+      </div>
+    </div>
+    {% if islem_sonucu %}{% set son = islem_sonucu %}
+    <div class="sonuc {{ 'ok' if son.ok else 'hata' }}">
+      <b>{{ '✓ İşlem başarılı' if son.ok else '✕ Veri tabanı işlemi reddetti' }}{% if son.kisit %} · {{ son.kisit }}{% endif %}</b>
+      {{ son.mesaj }}
+      {% if son.aciklama %}<div class="acik">Neden: {{ son.aciklama }}</div>{% endif %}
+    </div>
+    {% endif %}
+    {% block icerik %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

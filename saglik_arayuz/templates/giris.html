@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doktor girişi · Sağlık Platformu</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body class="giris-sayfa">
+  <main class="giris-kart">
+    <div class="logo"><div class="kare">♥</div><div><b>Sağlık ve Anomali<br>Tespit Platformu</b><small>Doktor hesabı ile giriş</small></div></div>
+    {% if hata %}<div class="sonuc hata"><b>Giriş başarısız</b>{{ hata }}</div>{% endif %}
+    {% if uyari %}<div class="sonuc hata"><b>Oturum yenilendi</b>{{ uyari }}</div>{% endif %}
+    <form method="post" class="form" style="flex-direction:column;align-items:stretch">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Doktor numarası<input name="doktor_id" inputmode="numeric" required autofocus></label>
+      <label>Parola<input type="password" name="parola" required autocomplete="current-password"></label>
+      <button>Giriş yap</button>
+    </form>
+    <p class="kucuk-yazi">Hesap parolası henüz ayarlanmadıysa uygulama klasöründe <span class="mono">baslat_windows.bat --parola-ayarla DOKTOR_NO</span> komutunu çalıştırın.</p>
+  </main>
+</body>
+</html>

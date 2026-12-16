@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% from '_makro.html' import uyari_tablo with context %}
+{% block h1 %}Anomali taraması{% endblock %}
+{% block icerik %}
+<div class="izgara g21">
+<div class="kart">
+  <h2>Nasıl çalışır?</h2>
+  <div class="adim"><i>1</i><div>Her hasta ve ölçüm türü için ortalama ve varyans hesaplanır. Güvenilir bir ortalama için en az 20 ölçümü olan gruplar değerlendirilir.</div></div>
+  <div class="adim"><i>2</i><div>Hastanın kendi ortalamasından 3 standart sapmadan fazla uzaklaşan ölçümler aday olur. Bu, genel eşiğe takılmayan ama o hasta için olağan dışı olan değerleri de yakalar.</div></div>
+  <div class="adim"><i>3</i><div>Adaylar <b>{{ model }}</b> sürümüyle Anomali tablosuna yazılır. Güven skoru sapmanın büyüklüğünden hesaplanır (z = 3 → 0,85; z ≥ 4,4 → 0,99). Skoru 0,85 ve üzeri olan, henüz uyarısı olmayan ölçümler için AcilUyari kaydı da eklenir. Hepsi tek transaction içindedir.</div></div>
+</div>
+<div class="kart">
+  <h2>Durum</h2>
+  <div class="bilgi"><span>Bekleyen aday</span><b>{{ adaylar|length }}</b><span>Bu modelin bulguları</span><b>{{ bulgu }}</b><span>Bu modelin uyarıları</span><b>{{ tarama_uyari|length }}</b></div>
+  <form method="post" style="margin-top:14px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button {{ 'disabled' if not adaylar }}>{{ 'Taramayı çalıştır ve kaydet' if adaylar else 'Yeni aday yok' }}</button>
+  </form>
+  <p class="kucuk-yazi">Tarama aynı ölçümü ikinci kez işaretlemez (NOT EXISTS). Yeni ölçüm eklendikçe ortalamalar değişir ve yeni adaylar çıkabilir. Örnek veriler Şema sayfasından baştan yüklenirse tarama sıfırlanır.</p>
+</div>
+</div>
+<div class="kart">
+  <h2>Adaylar <small>{{ adaylar|length }} ölçüm</small></h2>
+  <table>
+    <tr><th>Ölçüm</th><th>Hasta</th><th>Tür</th><th>Zaman</th><th class="sag">Değer</th><th class="sag">Hasta ortalaması</th><th class="sag">z</th><th class="sag">Güven skoru</th><th>Uyarı</th></tr>
+    {% for r in adaylar %}<tr><td class="mono">{{ r.OlcumID }}</td><td><a href="{{ url_for('hasta', hid=r.HastaID, tur=1 if r.TurAdi=='Nabız' else (2 if r.TurAdi=='Kan Şekeri' else (3 if r.TurAdi=='Vücut Isısı' else 4))) }}">{{ r.Ad }} {{ r.Soyad }}</a></td><td>{{ r.TurAdi }}</td><td>{{ r.OlcumZamani|tarih }}</td>
+      <td class="sag kirmizi">{{ r.Deger|sayi }} {{ r.Birim }}</td><td class="sag">{{ r.Ortalama|sayi(1) }} ± {{ (r.Varyans ** 0.5)|sayi(1) }}</td><td class="sag">{{ r.z|sayi(2) }}</td><td class="sag">{{ r.skor|sayi(2) }}</td>
+      <td>{% if r.uyari %}<span class="etiket e-acik">oluşturulacak</span>{% elif r.mevcut %}<span class="etiket e-gri">zaten uyarısı var</span>{% else %}<span class="etiket e-gri">skor düşük</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="9" class="bos">Bekleyen aday yok. Tarama sonucunda oluşan uyarılar aşağıda.</td></tr>{% endfor %}
+  </table>
+</div>
+{% if tarama_uyari %}<div class="kart"><h2>Taramanın oluşturduğu uyarılar</h2>{{ uyari_tablo(tarama_uyari, request.full_path, True, True) }}</div>{% endif %}
+{% endblock %}
