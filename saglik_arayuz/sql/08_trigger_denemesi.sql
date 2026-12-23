@@ -1,0 +1,26 @@
+﻿USE SaglikPlatformu;
+GO
+SELECT TOP (1) OlcumID, Deger FROM dbo.SaglikOlcumu ORDER BY OlcumID;
+GO
+BEGIN TRY
+    BEGIN TRANSACTION;
+    UPDATE dbo.SaglikOlcumu SET Deger = 999 WHERE OlcumID = (SELECT MIN(OlcumID) FROM dbo.SaglikOlcumu);
+    COMMIT;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK;
+    SELECT N'UPDATE' AS Islem, ERROR_NUMBER() AS HataNo, ERROR_MESSAGE() AS Mesaj;
+END CATCH;
+GO
+BEGIN TRY
+    BEGIN TRANSACTION;
+    DELETE FROM dbo.SaglikOlcumu WHERE OlcumID = (SELECT MIN(OlcumID) FROM dbo.SaglikOlcumu);
+    COMMIT;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK;
+    SELECT N'DELETE' AS Islem, ERROR_NUMBER() AS HataNo, ERROR_MESSAGE() AS Mesaj;
+END CATCH;
+GO
+SELECT TOP (1) OlcumID, Deger FROM dbo.SaglikOlcumu ORDER BY OlcumID;
+GO

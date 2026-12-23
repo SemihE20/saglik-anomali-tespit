@@ -1005,7 +1005,7 @@ SEMA = [
  ('HastaDoktor', 'Hasta–doktor atamaları (N–N)', ['PK_HastaDoktor (HastaID, DoktorID)', 'FK_HastaDoktor_Hasta', 'FK_HastaDoktor_Doktor', 'DF_HastaDoktor_AtamaTarihi (bugün)']),
  ('OlcumTuru', 'Ölçüm türü, birimi ve genel eşikleri', ['PK_OlcumTuru (OlcumTuruID)', 'UQ_OlcumTuru_TurAdi', 'AltEsik, UstEsik (ALTER ile eklendi)', 'CK_OlcumTuru_Esik (alt < üst)']),
  ('HastaEsik', 'Hastaya özel (kişisel) eşikler', ['PK_HastaEsik (HastaID, OlcumTuruID)', 'FK_HastaEsik_Hasta', 'FK_HastaEsik_OlcumTuru', 'FK_HastaEsik_HastaDoktor (yalnızca takip eden doktor)', 'CK_HastaEsik_EnAzBiri', 'CK_HastaEsik_Aralik (alt < üst)', 'DF_HastaEsik_GuncellemeZamani']),
- ('SaglikOlcumu', 'Zaman serisi ölçümleri', ['PK_SaglikOlcumu (OlcumID)', 'FK_SaglikOlcumu_Hasta', 'FK_SaglikOlcumu_OlcumTuru', 'CK_SaglikOlcumu_Deger (Deger > 0)', 'DF_SaglikOlcumu_OlcumZamani', 'IX_SaglikOlcumu_Hasta_Tur_Zaman (indeks)']),
+ ('SaglikOlcumu', 'Zaman serisi ölçümleri', ['PK_SaglikOlcumu (OlcumID)', 'FK_SaglikOlcumu_Hasta', 'FK_SaglikOlcumu_OlcumTuru', 'CK_SaglikOlcumu_Deger (Deger > 0)', 'DF_SaglikOlcumu_OlcumZamani', 'IX_SaglikOlcumu_Hasta_Tur_Zaman (indeks)', 'TR_SaglikOlcumu_Degistirilemez (UPDATE ve DELETE engellenir)']),
  ('Anomali', 'Model bulguları', ['PK_Anomali (AnomaliID)', 'FK_Anomali_SaglikOlcumu', 'CK_Anomali_GuvenSkoru (0–1)', 'DF_Anomali_TespitZamani']),
  ('AcilUyari', 'Uyarılar (ölçümden ya da anomaliden)', ['PK_AcilUyari (UyariID)', 'FK_AcilUyari_SaglikOlcumu', 'FK_AcilUyari_Anomali', 'CK_AcilUyari_Kaynak (tam biri dolu)', 'CK_AcilUyari_Durum', 'DF_AcilUyari_Durum (Açık)', 'DF_AcilUyari_OlusturmaZamani']),
  ('DenetimLogu', 'Doktor işlemlerinin kaydı', ['PK_DenetimLogu (LogID)', 'FK_DenetimLogu_Hasta', 'FK_DenetimLogu_Doktor', 'DF_DenetimLogu_IslemZamani']),

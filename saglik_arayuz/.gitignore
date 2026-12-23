@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+ayarlar.ini
+.ayarlar-*
+.flask_secret_key
+
+.DS_Store

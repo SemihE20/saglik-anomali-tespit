@@ -316,6 +316,15 @@ LEFT JOIN dbo.Anomali AS a ON a.AnomaliID = u.AnomaliID
 JOIN dbo.SaglikOlcumu AS o ON o.OlcumID = COALESCE(u.OlcumID, a.OlcumID)
 JOIN dbo.OlcumTuru AS t ON t.OlcumTuruID = o.OlcumTuruID
 JOIN dbo.Hasta AS h ON h.HastaID = o.HastaID""",
+"""CREATE TRIGGER dbo.TR_SaglikOlcumu_Degistirilemez
+ON dbo.SaglikOlcumu
+INSTEAD OF UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (SELECT 1 FROM deleted)
+        THROW 50010, N'Ölçüm kayıtları değiştirilemez veya silinemez; hatalı ölçüm için yeni ölçüm girilir.', 1;
+END""",
 ]
 
 
